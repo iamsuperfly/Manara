@@ -3,85 +3,166 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Manara: claim with zero balance, sponsor pays the gas</title>
+<title>Manara: gasless claims, sponsor pays</title>
 <link rel="icon" href="logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  :root{--navy:#082a3e;--sea:#0b3b54;--amber:#f5b942;--paper:#fbf7ee;--ink:#10202e;--muted:#5a6b76;--line:#e7ddc8}
-  *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--paper);line-height:1.55}
-  header{background:linear-gradient(180deg,var(--navy),var(--sea));color:#fff;padding:56px 24px 44px;text-align:center}
-  header img{border-radius:22px} h1{font-size:54px;margin:14px 0 6px;letter-spacing:-.5px}
-  header p{max-width:620px;margin:0 auto;color:#d8e6ee;font-size:19px}
-  .stats{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px}
-  .stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:10px 18px;font-size:15px}
-  .stat b{color:var(--amber)}
-  main{max-width:840px;margin:0 auto;padding:36px 24px 72px}
-  h2{font-size:26px;margin:38px 0 10px;letter-spacing:-.3px}
-  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:18px 0}
-  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}
-  .card b{display:block;font-size:17px;margin-bottom:5px}
-  .card span{color:var(--muted);font-size:15px}
-  ol li,ul li{margin:8px 0}
-  code{background:#f0e8d5;padding:2px 6px;border-radius:6px;font-size:13.5px;word-break:break-all}
-  .proof{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 20px}
-  .note{background:#fff8e6;border-left:4px solid var(--amber);padding:14px 18px;border-radius:0 12px 12px 0;font-size:15.5px}
-  a{color:var(--sea);font-weight:600}
-  footer{text-align:center;color:var(--muted);padding:28px;font-size:14.5px}
+:root{--bg:#061a29;--panel:#0a2a3f;--panel2:#0d334d;--line:#17435f;--amber:#f5b942;--text:#eef6fb;--muted:#9db8c7;--green:#3ddc97;--red:#ff7a7a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 80% -10%,#11456b,var(--bg));color:var(--text);font-family:"DM Sans",system-ui,sans-serif;min-height:100vh}
+nav{display:flex;align-items:center;gap:12px;padding:18px 28px;max-width:1180px;margin:0 auto}
+nav img{border-radius:10px}nav .name{font-family:"Space Grotesk";font-weight:700;font-size:22px}
+nav .sp{flex:1}.badge{border:1px solid var(--line);background:var(--panel);padding:7px 13px;border-radius:999px;font-size:13.5px;color:var(--muted)}
+.badge b{color:var(--green)}nav a{color:var(--text);text-decoration:none;font-weight:600;font-size:15px}
+.wrap{max-width:1180px;margin:0 auto;padding:26px 28px 80px}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:34px;align-items:start;margin-top:18px}
+@media(max-width:860px){.hero{grid-template-columns:1fr}h1{font-size:42px!important}}
+h1{font-family:"Space Grotesk";font-size:58px;line-height:1.04;margin:10px 0 14px;letter-spacing:-.5px}
+h1 .amber{color:var(--amber)}
+.lead{color:var(--muted);font-size:18.5px;max-width:520px}
+.cta{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}
+.btn{background:var(--amber);color:#1c1402;font-weight:700;padding:13px 22px;border-radius:12px;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.panel h3{margin:0 0 4px;font-family:"Space Grotesk";font-size:19px}
+.panel .sub{color:var(--muted);font-size:14px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.metric{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:14px}
+.metric .k{color:var(--muted);font-size:13px}.metric .v{font-family:"Space Grotesk";font-size:26px;font-weight:700;margin-top:2px}
+.bar{height:8px;background:#0a2233;border-radius:99px;margin-top:16px;overflow:hidden}.bar i{display:block;height:100%;background:var(--amber);width:0;transition:width .8s}
+.barlabel{color:var(--muted);font-size:13.5px;margin-top:8px}
+.checker{margin-top:44px}
+input{width:100%;background:#071e30;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:14px 16px;font-family:"JetBrains Mono";font-size:14px}
+.row{display:flex;gap:10px}.row input{flex:1}
+button{background:var(--amber);border:0;color:#1c1402;font-weight:700;padding:0 22px;border-radius:12px;cursor:pointer;font-size:15px}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.chip{background:transparent;border:1px solid var(--line);color:var(--muted);padding:7px 13px;border-radius:999px;cursor:pointer;font-size:13.5px}
+.chip:hover{color:var(--text);border-color:var(--amber)}
+.result{margin-top:14px;border-radius:14px;padding:16px;display:none;font-size:16px}
+.result.ok{display:block;background:rgba(61,220,151,.1);border:1px solid rgba(61,220,151,.4)}
+.result.no{display:block;background:rgba(255,122,122,.08);border:1px solid rgba(255,122,122,.35)}
+.result b{font-family:"Space Grotesk"}
+h2{font-family:"Space Grotesk";font-size:30px;margin:52px 0 16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card b{display:block;font-size:16.5px;margin-bottom:5px}.card span{color:var(--muted);font-size:14.5px}
+.feed{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px 20px}
+.feed li{margin:14px 0;color:var(--muted)}.feed b{color:var(--text)}
+a{color:var(--amber)}
+code{font-family:"JetBrains Mono";font-size:13px;color:var(--muted);word-break:break-all}
+footer{color:var(--muted);text-align:center;padding:30px;font-size:14px}
 </style>
 </head>
 <body>
-<header>
-  <img src="logo.svg" alt="Manara logo" width="96" height="96">
-  <h1>Manara</h1>
-  <p>Claim with zero balance. The sponsor pays the gas, the policy sets the limits.</p>
-  <div class="stats">
-    <div class="stat"><b>Live</b> on Pharos Atlantic Testnet</div>
-    <div class="stat"><b>2</b> sponsored claims proven</div>
-    <div class="stat"><b>16 of 16</b> tests passing</div>
+<nav>
+  <img src="logo.svg" alt="Manara" width="40" height="40"><span class="name">Manara</span>
+  <span class="sp"></span>
+  <span class="badge"><b>● Live</b> Pharos Atlantic Testnet</span>
+  <a href="https://github.com/iamsuperfly/Manara">GitHub</a>
+</nav>
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <h1>Claim with <span class="amber">zero balance.</span><br>Sponsor pays the gas.</h1>
+      <p class="lead">Manara is a gas sponsorship tool with the limits enforced onchain. One claim per wallet, a daily cap, max gas price, expiry and an allowlist, so a sponsor can onboard new wallets without getting drained.</p>
+      <div class="cta">
+        <a class="btn" href="#checker">Check a wallet</a>
+        <a class="btn ghost" href="#proof">See the proof</a>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Live policy</h3>
+      <div class="sub">Read straight from the contract, right now.</div>
+      <div class="grid">
+        <div class="metric"><div class="k">Sponsored claims</div><div class="v" id="m-total">…</div></div>
+        <div class="metric"><div class="k">Claims today</div><div class="v" id="m-today">…</div></div>
+        <div class="metric"><div class="k">Daily cap</div><div class="v" id="m-cap">…</div></div>
+        <div class="metric"><div class="k">Drop balance</div><div class="v" id="m-drop">…</div></div>
+      </div>
+      <div class="bar"><i id="capbar"></i></div>
+      <div class="barlabel" id="caplabel">Loading quota…</div>
+    </div>
   </div>
-</header>
-<main>
-  <h2>Why</h2>
-  <p>A new wallet with zero balance cannot do anything, every action needs gas first. Sponsoring users fixes that, but a sponsor with no limits gets drained by spam. Manara puts the limits onchain, where anyone can check them.</p>
 
-  <h2>How it works</h2>
-  <ol>
-    <li>Sponsor funds a drop and sets the limits once.</li>
-    <li>Recipient is claimed for with a zero balance. Sponsor submits and pays the gas.</li>
-    <li>Policy checks every limit first. Pass, and the recipient receives. Fail, and the claim is refused onchain.</li>
-  </ol>
+  <div class="panel checker" id="checker">
+    <h3>Will the sponsor pay for this wallet?</h3>
+    <div class="sub">This calls willPay on the live policy contract. No wallet connect, no gas, just the answer and the reason.</div>
+    <div class="presets">
+      <span class="chip" data-addr="0xD866d32B08511697077061d70E94C7ff645B7667">Allowlisted, not claimed yet</span>
+      <span class="chip" data-addr="0x4FF4bBE9408675e287c3647382527D38aAc39389">Already claimed</span>
+      <span class="chip" data-addr="0x000000000000000000000000000000000000dEaD">Not on the allowlist</span>
+    </div>
+    <div class="row">
+      <input id="addr" placeholder="Paste any wallet address 0x…" spellcheck="false">
+      <button id="check">Check</button>
+    </div>
+    <div class="result" id="result"></div>
+  </div>
 
-  <h2>The limits</h2>
+  <h2>The limits, enforced onchain</h2>
   <div class="cards">
-    <div class="card"><b>One claim per wallet</b><span>A second claim is refused.</span></div>
-    <div class="card"><b>Daily cap</b><span>Shared across every drop on the same policy. Splitting drops cannot bypass it.</span></div>
-    <div class="card"><b>Max gas price</b><span>Checked against the actual gas price paid.</span></div>
+    <div class="card"><b>One claim per wallet</b><span>A second claim is refused, forever, per policy.</span></div>
+    <div class="card"><b>Daily cap</b><span>Shared across every drop on the policy. Splitting drops cannot bypass it.</span></div>
+    <div class="card"><b>Max gas price</b><span>Checked against the actual gas price paid, not a promise.</span></div>
     <div class="card"><b>Expiry</b><span>After the expiry time, sponsorship stops.</span></div>
     <div class="card"><b>Allowlist</b><span>Only listed wallets can claim.</span></div>
-    <div class="card"><b>Pause</b><span>Owner can pause. Paused claims are refused.</span></div>
+    <div class="card"><b>Pause</b><span>Owner can pause. Paused claims are refused with a reason.</span></div>
   </div>
-  <p>Every refusal carries a reason code, so you can see exactly which limit stopped a claim.</p>
 
-  <h2>Proof, onchain</h2>
-  <div class="proof">
-    <ul>
-      <li>Zero balance recipient claimed, sponsor paid gas: <a href="https://atlantic.pharosscan.xyz/tx/0xbcc4cc55c8db4db7c56fb7ef9cf2fb4027f7638de8e337f40bc208020aae08b3">view transaction</a></li>
-      <li>Second recipient filled the daily cap, next claim refused: <a href="https://atlantic.pharosscan.xyz/tx/0xa2df2571fc75eb2e44ec48b72edd8721cd7d73285097186bbb48ca21564f8a0a">view transaction</a></li>
-      <li>Second claim from the same wallet: refused. Wallet not on the allowlist: refused.</li>
-    </ul>
-  </div>
+  <h2 id="proof">Proof</h2>
+  <div class="feed"><ul>
+    <li><b>Zero balance claim.</b> Recipient held nothing, sponsor paid gas, recipient received. <a href="https://atlantic.pharosscan.xyz/tx/0xbcc4cc55c8db4db7c56fb7ef9cf2fb4027f7638de8e337f40bc208020aae08b3">Transaction</a></li>
+    <li><b>Daily cap filled, next claim refused.</b> Quota protection, proven onchain. <a href="https://atlantic.pharosscan.xyz/tx/0xa2df2571fc75eb2e44ec48b72edd8721cd7d73285097186bbb48ca21564f8a0a">Transaction</a></li>
+    <li><b>Second claim refused. Stranger refused.</b> Try both in the checker above, live.</li>
+    <li><b>16 of 16 tests passing</b>, including reentrancy and cap bypass across drops.</li>
+  </ul></div>
 
   <h2>Contracts</h2>
-  <ul>
-    <li>Policy: <code>0x32a29928128dc08b128fdA2FAdbf8c99546D8265</code></li>
-    <li>Drop: <code>0xE65C84ff308cc94fE27F0c9f5a95F37F1F1679D8</code></li>
-    <li>Network: Pharos Atlantic Testnet, chain 688689. Code: <a href="https://github.com/iamsuperfly/Manara">github.com/iamsuperfly/Manara</a></li>
-  </ul>
-
-  <h2>Reuse it</h2>
-  <p>Point any drop at one shared policy and the limits hold across all of them. Set your sponsor, cap, max gas price, expiry and allowlist once. Activate once, run gasless afterwards.</p>
-
-  <div class="note"><b>Honest note.</b> No official willPay interface was found in the public Pharos docs checked on 14 Dec 2026, so Manara ships its own willPay style policy and does not claim otherwise. When the Pharos address pack arrives, the sponsor plugs in by config, no redeploy.</div>
-</main>
-<footer>Manara, built for Pharos Build Gasless. Testnet only, test coins have no value.</footer>
+  <div class="cards">
+    <div class="card"><b>Policy</b><code>0x32a29928128dc08b128fdA2FAdbf8c99546D8265</code></div>
+    <div class="card"><b>Drop</b><code>0xE65C84ff308cc94fE27F0c9f5a95F37F1F1679D8</code></div>
+    <div class="card"><b>Reuse it</b><span>Point any drop at one shared policy. Set sponsor, cap, max gas price, expiry, allowlist once. Activate once, run gasless afterwards. <a href="https://github.com/iamsuperfly/Manara">Code on GitHub</a></span></div>
+  </div>
+</div>
+<footer>Manara, built for Pharos Build Gasless. Testnet only, test coins have no value. No official willPay interface was found in the public Pharos docs checked 14 Dec 2026, so Manara ships its own and says so.</footer>
+<script>
+const RPC="https://atlantic.dplabs-internal.com";
+const POLICY="0x32a29928128dc08b128fdA2FAdbf8c99546D8265";
+const DROP="0xE65C84ff308cc94fE27F0c9f5a95F37F1F1679D8";
+async function rpc(method,params){const r=await fetch(RPC,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method,params})});const j=await r.json();return j.result}
+async function call(to,data){return rpc("eth_call",[{to,data},"latest"])}
+const num=h=>Number(BigInt(h));
+async function load(){
+  try{
+    const [total,today,cap,bal]=await Promise.all([
+      call(POLICY,"0xeb0ebfbc"),call(POLICY,"0x061d8a73"),call(POLICY,"0xeb339391"),
+      rpc("eth_getBalance",[DROP,"latest"])]);
+    const t=num(total),d=num(today),c=num(cap);
+    document.getElementById("m-total").textContent=t;
+    document.getElementById("m-today").textContent=d;
+    document.getElementById("m-cap").textContent=c;
+    document.getElementById("m-drop").textContent=(Number(BigInt(bal))/1e18).toFixed(3)+" PHRS";
+    document.getElementById("capbar").style.width=Math.min(100,c?d/c*100:0)+"%";
+    document.getElementById("caplabel").textContent=d+" of "+c+" sponsored claims used today. The cap is enforced by the contract, not this page.";
+  }catch(e){document.getElementById("caplabel").textContent="Could not reach Atlantic RPC just now. Refresh to retry."}
+}
+const reasons={0:"Sponsor will pay. This wallet can claim with zero balance.",1:"Refused: policy is paused.",2:"Refused: sponsorship has expired.",3:"Refused: gas price is above the sponsor max.",4:"Refused: wallet is not on the allowlist.",5:"Refused: this wallet already claimed. One claim per wallet.",6:"Refused: daily cap reached. Quota protection working."};
+async function check(addr){
+  const out=document.getElementById("result");
+  if(!/^0x[0-9a-fA-F]{40}$/.test(addr)){out.className="result no";out.innerHTML="<b>That is not a wallet address.</b> Paste a full 0x address.";return}
+  out.className="result ok";out.textContent="Asking the policy contract…";
+  try{
+    const data="0xd9f4cb7f"+addr.slice(2).toLowerCase().padStart(64,"0")+(10000000000).toString(16).padStart(64,"0");
+    const res=await call(POLICY,data);
+    const ok=BigInt("0x"+res.slice(2,66))===1n;
+    const reason=Number(BigInt("0x"+res.slice(66,130)));
+    out.className="result "+(ok?"ok":"no");
+    out.innerHTML="<b>"+(ok?"Yes.":"No.")+"</b> "+(reasons[reason]||("Reason code "+reason));
+  }catch(e){out.className="result no";out.textContent="Could not reach Atlantic RPC just now. Try again."}
+}
+document.getElementById("check").onclick=()=>check(document.getElementById("addr").value.trim());
+document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{document.getElementById("addr").value=c.dataset.addr;check(c.dataset.addr)});
+load();
+</script>
 </body>
 </html>
