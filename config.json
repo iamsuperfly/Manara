@@ -1,0 +1,20 @@
+{
+  "allowlist": [
+    "0x4FF4bBE9408675e287c3647382527D38aAc39389",
+    "0xFB7bd4d8b47900c06bF00d2A153F4b332f3FBf70",
+    "0xD866d32B08511697077061d70E94C7ff645B7667"
+  ],
+  "allowlistEnabled": true,
+  "chainId": 688689,
+  "claimAmountEther": "0.001",
+  "dailyCap": 20,
+  "expiryDays": 6,
+  "explorer": "https://atlantic.pharosscan.xyz",
+  "fundAmountEther": "0.005",
+  "maxGasPriceGwei": 50,
+  "network": "Pharos Atlantic Testnet",
+  "note": "Sponsor is our own test wallet until the Pharos address pack arrives. Then set sponsor to the pack address with policy.setSponsor, no redeploy needed. Daily cap was 2 for the onchain over cap proof on 14 Dec 2026, then raised to 20 for judges, tx 0x7b343dda7582adb137c590df02043fd6cc2a49954e16bd5d0ec909300ea4f6b2.",
+  "rpc": "https://atlantic.dplabs-internal.com",
+  "sponsor": "0x4315F7Db3043A63b832985E078E6fbBeb0D6D8A2",
+  "sponsorGasEther": "0.005"
+}

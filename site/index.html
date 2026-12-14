@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manara: claim with zero balance, sponsor pays the gas</title>
+<style>
+  :root { --ink:#10202e; --sea:#0b3b54; --light:#f5b942; --paper:#fbf7ee; --muted:#5a6b76; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Georgia, 'Times New Roman', serif; color:var(--ink); background:var(--paper); line-height:1.55; }
+  header { background:linear-gradient(180deg,#082a3e,var(--sea)); color:#fff; padding:64px 24px 48px; text-align:center; }
+  .beam { width:14px; height:14px; border-radius:50%; background:var(--light); margin:0 auto 18px; box-shadow:0 0 42px 18px rgba(245,185,66,.55); }
+  h1 { font-size:56px; margin:0 0 8px; letter-spacing:.5px; }
+  header p { max-width:640px; margin:0 auto; color:#d8e6ee; font-size:19px; }
+  main { max-width:820px; margin:0 auto; padding:40px 24px 72px; }
+  h2 { font-size:28px; margin:40px 0 10px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin:20px 0; }
+  .card { background:#fff; border:1px solid #e7ddc8; border-radius:14px; padding:20px; }
+  .card b { display:block; font-size:18px; margin-bottom:6px; }
+  ol li, ul li { margin:8px 0; }
+  code { background:#f0e8d5; padding:2px 6px; border-radius:6px; font-size:14px; word-break:break-all; }
+  .note { background:#fff8e6; border-left:4px solid var(--light); padding:16px 20px; border-radius:0 12px 12px 0; }
+  footer { text-align:center; color:var(--muted); padding:28px; font-size:15px; }
+  a { color:var(--sea); }
+</style>
+</head>
+<body>
+<header>
+  <div class="beam"></div>
+  <h1>Manara</h1>
+  <p>Manara is Arabic for lighthouse. The sponsor is the light, users pass safely, nobody pays at the gate.</p>
+</header>
+<main>
+  <h2>The problem</h2>
+  <p>On most chains, a new user needs coins in their wallet before they can do anything at all, because every action costs a small fee called gas. A person with a zero balance is stuck at the door, even when someone wants to give them something.</p>
+
+  <h2>What Manara does</h2>
+  <div class="cards">
+    <div class="card"><b>Sponsor pays</b>The sponsor submits the claim and pays the gas. The recipient holds zero balance and pays nothing.</div>
+    <div class="card"><b>Policy decides</b>Before paying, the policy checks the limits onchain. It answers one question: will the sponsor pay for this wallet?</div>
+    <div class="card"><b>Limits refuse</b>One claim per wallet, a daily cap, a max gas price, an expiry time, and an allowlist. Beyond the limits, the claim is refused onchain.</div>
+  </div>
+  <p>That last part is the point. Sponsoring everyone with no limits lets one person drain the sponsor by spamming. Manara proves the quota protection onchain, where anyone can check it.</p>
+
+  <h2>How a claim works</h2>
+  <ol>
+    <li>The sponsor funds a drop and sets the limits once.</li>
+    <li>A recipient on the allowlist is claimed for, with a zero balance.</li>
+    <li>The policy checks every limit. If they pass, the recipient receives the drop and the sponsor pays the gas.</li>
+    <li>A second claim, a claim over the daily cap, a wallet not on the allowlist, or a claim after expiry is refused. The refusal is onchain, not a promise.</li>
+  </ol>
+
+  <h2>Live on Pharos Atlantic Testnet</h2>
+  <p>Network: Pharos Atlantic Testnet, chain 688689. Explorer: <a href="https://atlantic.pharosscan.xyz/">atlantic.pharosscan.xyz</a></p>
+  <ul>
+    <li>Policy contract: <code>0x32a29928128dc08b128fdA2FAdbf8c99546D8265</code></li>
+    <li>Drop contract: <code>0xE65C84ff308cc94fE27F0c9f5a95F37F1F1679D8</code></li>
+    <li>Zero balance claim, sponsor paid gas: <a href="https://atlantic.pharosscan.xyz/tx/0xbcc4cc55c8db4db7c56fb7ef9cf2fb4027f7638de8e337f40bc208020aae08b3">view on explorer</a></li>
+    <li>Second recipient filled the daily cap, next claim refused: <a href="https://atlantic.pharosscan.xyz/tx/0xa2df2571fc75eb2e44ec48b72edd8721cd7d73285097186bbb48ca21564f8a0a">view on explorer</a></li>
+  </ul>
+  <div class="note">
+    <p><b>Honest note.</b> No official willPay interface was found in the public Pharos docs checked on 14 Dec 2026. Manara ships a clear willPay style policy instead: any sponsor integration can call <code>willPay(user, gasPrice)</code> before paying, and the drop records each sponsored claim onchain. When the Pharos address pack arrives, the sponsor address plugs in by config, with no redeploy.</p>
+  </div>
+
+  <h2>Reuse it</h2>
+  <p>Manara is a tool, not only this drop. Point any drop at one shared policy and the daily cap and one claim rule hold across all of them, so splitting claims over many drops cannot bypass the limits. Set your sponsor, your cap, your max gas price, your expiry, your allowlist. Activate once, run gasless afterwards.</p>
+</main>
+<footer>Manara, built for Pharos Build Gasless. Testnet only, test coins have no value.</footer>
+</body>
+</html>

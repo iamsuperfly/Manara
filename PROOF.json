@@ -1,0 +1,44 @@
+{
+  "explorer": "https://atlantic.pharosscan.xyz",
+  "policy": "0x32a29928128dc08b128fdA2FAdbf8c99546D8265",
+  "drop": "0xE65C84ff308cc94fE27F0c9f5a95F37F1F1679D8",
+  "steps": [
+    {
+      "name": "recipient1 balance before claim is zero",
+      "ok": true,
+      "balance": "0"
+    },
+    {
+      "name": "claim succeeds, sponsor pays gas, recipient receives",
+      "ok": true,
+      "tx": "0xbcc4cc55c8db4db7c56fb7ef9cf2fb4027f7638de8e337f40bc208020aae08b3",
+      "recipientBalance": "0.001"
+    },
+    {
+      "name": "second claim same wallet refused",
+      "ok": true,
+      "refused": true,
+      "detail": "execution reverted: "
+    },
+    {
+      "name": "not allowlisted wallet refused",
+      "ok": true,
+      "refused": true,
+      "willPayReason": 4
+    },
+    {
+      "name": "second recipient claims, daily cap now full",
+      "ok": true,
+      "tx": "0xa2df2571fc75eb2e44ec48b72edd8721cd7d73285097186bbb48ca21564f8a0a",
+      "claimsToday": "2"
+    },
+    {
+      "name": "claim over daily cap refused",
+      "ok": true,
+      "refused": true,
+      "willPayReason": 6
+    }
+  ],
+  "totalSponsored": "2",
+  "claimCount": "2"
+}

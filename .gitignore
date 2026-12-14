@@ -1,0 +1,7 @@
+node_modules/
+artifacts/
+cache/
+.wallets.json
+.env
+deployments.local.json
+deploy-site/
