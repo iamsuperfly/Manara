@@ -1,6 +1,6 @@
 # Manara
 
-**Manara is Arabic for lighthouse. The sponsor is the light, users pass safely, nobody pays at the gate.**
+**Claim with zero balance. The sponsor pays the gas, the policy sets the limits.**
 
 Manara is a sponsor pays drop for Pharos Atlantic Testnet. A recipient claims with a zero balance. The sponsor submits the claim and pays the gas. An onchain policy decides when the sponsor will pay, and refuses beyond the limits.
 
