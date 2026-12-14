@@ -61,6 +61,21 @@ button.check{background:var(--amber);border:0;color:#1c1402;font-weight:700;padd
 a{color:var(--amber);font-weight:600}
 code{font-family:"JetBrains Mono";font-size:13.5px;color:var(--muted);word-break:break-all}
 footer{color:var(--muted);text-align:center;padding:34px 24px;font-size:14.5px;border-top:1px solid #0e3049}
+
+.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.live-dot{color:var(--green);font-weight:700;font-size:14px;border:1px solid rgba(61,220,151,.45);padding:6px 12px;border-radius:999px;white-space:nowrap}
+.wallet-box{background:#051c2e;border:1px solid var(--line);border-radius:16px;padding:6px 18px;margin-bottom:16px}
+.wallet-row{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid #10344e;gap:14px}
+.wallet-row.last{border-bottom:0}
+.wallet-label{color:var(--muted);font-size:15px}
+.wallet-addr{font-family:"JetBrains Mono";font-size:14.5px}
+.wallet-bal{font-family:"Space Grotesk";font-weight:700;font-size:18px}
+.wallet-bal.amber{color:var(--amber)}
+.claim-btn{width:100%;background:var(--amber);border:0;color:#1c1402;font-weight:700;padding:18px;border-radius:14px;cursor:pointer;font-size:18px;font-family:"Space Grotesk"}
+.claim-btn:hover{background:#ffc95e}
+.claim-btn:disabled{opacity:.55;cursor:not-allowed}
+.panel-foot{display:flex;gap:10px;align-items:center;justify-content:center;color:var(--muted);font-size:14px;margin-top:16px;flex-wrap:wrap}
+.dot-sep{width:4px;height:4px;border-radius:50%;background:var(--muted)}
 </style>
 </head>
 <body>
@@ -88,22 +103,38 @@ footer{color:var(--muted);text-align:center;padding:34px 24px;font-size:14.5px;b
       </div>
     </div>
     <div class="panel" id="checker">
-      <h2>Will the sponsor pay for this wallet?</h2>
-      <div class="sub">Live answer from the policy contract. Pick a wallet, or paste your own.</div>
-      <div class="presets">
-        <span class="chip" data-addr="0xD866d32B08511697077061d70E94C7ff645B7667">Fresh, allowlisted</span>
-        <span class="chip" data-addr="0x4FF4bBE9408675e287c3647382527D38aAc39389">Already claimed</span>
-        <span class="chip" data-addr="0x000000000000000000000000000000000000dEaD">Stranger</span>
+      <div class="panel-head">
+        <div>
+          <h2>Claim your gas</h2>
+          <div class="sub">Connect a wallet with zero balance. Sponsor pays, you receive.</div>
+        </div>
+        <span class="live-dot">Live</span>
       </div>
-      <div class="row">
-        <input id="addr" placeholder="Paste a wallet address 0x…" spellcheck="false">
-        <button class="check" id="check">Check</button>
+      <div class="wallet-box" id="walletBox">
+        <div class="wallet-row">
+          <span class="wallet-label">Your wallet</span>
+          <span class="wallet-addr" id="walletAddr">Not connected</span>
+        </div>
+        <div class="wallet-row">
+          <span class="wallet-label">Balance</span>
+          <span class="wallet-bal" id="walletBal">—</span>
+        </div>
+        <div class="wallet-row last">
+          <span class="wallet-label">You receive</span>
+          <span class="wallet-bal amber">0.001 PHRS</span>
+        </div>
       </div>
+      <button class="claim-btn" id="mainBtn">Connect wallet</button>
       <div class="result" id="result">
         <div class="icon" id="ricon">?</div>
         <div><div class="big" id="rbig"></div><div class="why" id="rwhy"></div></div>
       </div>
+      <div class="panel-foot">
+        <span>One claim per wallet</span><span class="dot-sep"></span>
+        <span id="quotaFoot">Daily cap enforced onchain</span>
+      </div>
     </div>
+</div>
   </div>
 </div>
 
@@ -147,24 +178,40 @@ async function load(){
     document.getElementById("m-total").textContent=num(total);
     document.getElementById("m-drop").textContent=(Number(BigInt(bal))/1e18).toFixed(3);
     document.getElementById("capbar").style.width=Math.min(100,c?d/c*100:0)+"%";
-    document.getElementById("caplabel").textContent=d+" of "+c+" sponsored claims used today. Enforced by the contract, not this page.";
+    document.getElementById("caplabel").textContent=d+" of "+c+" sponsored claims used today. Enforced by the contract, not this page.";document.getElementById("quotaFoot").textContent=d+" of "+c+" claims used today";
   }catch(e){document.getElementById("caplabel").textContent="Could not reach Atlantic RPC just now. Refresh to retry."}
 }
 const reasons={0:"This wallet can claim with zero balance. Sponsor pays the gas.",1:"Policy is paused.",2:"Sponsorship has expired.",3:"Gas price is above the sponsor max.",4:"Wallet is not on the allowlist.",5:"This wallet already claimed. One claim per wallet.",6:"Daily cap reached. Quota protection working."};
 function show(cls,icon,big,why){const r=document.getElementById("result");r.className="result show "+cls;document.getElementById("ricon").textContent=icon;document.getElementById("rbig").textContent=big;document.getElementById("rwhy").textContent=why}
-async function check(addr){
-  if(!/^0x[0-9a-fA-F]{40}$/.test(addr)){show("no","✕","Not an address","Paste a full 0x wallet address.");return}
-  show("wait","…","Asking the contract","Calling willPay on the live policy.");
-  try{
-    const data="0xd9f4cb7f"+addr.slice(2).toLowerCase().padStart(64,"0")+(10000000000).toString(16).padStart(64,"0");
-    const res=await call(POLICY,data);
-    const ok=BigInt("0x"+res.slice(2,66))===1n;
-    const reason=Number(BigInt("0x"+res.slice(66,130)));
-    show(ok?"ok":"no",ok?"✓":"✕",ok?"Yes, sponsor pays":"No, refused",reasons[reason]||("Reason code "+reason));
-  }catch(e){show("no","✕","RPC unreachable","Could not reach Atlantic just now. Try again.")}
+let account=null;
+const btn=document.getElementById("mainBtn");
+async function willPay(addr){
+  const data="0xd9f4cb7f"+addr.slice(2).toLowerCase().padStart(64,"0")+(10000000000).toString(16).padStart(64,"0");
+  const res=await call(POLICY,data);
+  return {ok:BigInt("0x"+res.slice(2,66))===1n,reason:Number(BigInt("0x"+res.slice(66,130)))};
 }
-document.getElementById("check").onclick=()=>check(document.getElementById("addr").value.trim());
-document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{document.querySelectorAll(".chip").forEach(x=>x.classList.remove("sel"));c.classList.add("sel");document.getElementById("addr").value=c.dataset.addr;check(c.dataset.addr)});
+async function refreshWallet(){
+  if(!account)return;
+  document.getElementById("walletAddr").textContent=account.slice(0,6)+"…"+account.slice(-4);
+  const bal=await rpc("eth_getBalance",[account,"latest"]);
+  document.getElementById("walletBal").textContent=(Number(BigInt(bal))/1e18).toFixed(4)+" PHRS";
+  const w=await willPay(account);
+  if(w.ok){btn.textContent="Claim 0.001 PHRS, gas paid for you";btn.disabled=false;show("ok","✓","You can claim",reasons[0])}
+  else{btn.textContent="Claim unavailable";btn.disabled=true;show("no","✕","Refused by policy",reasons[w.reason]||("Reason code "+w.reason))}
+}
+btn.onclick=async()=>{
+  if(!window.ethereum){show("no","✕","No wallet found","Open this page in a wallet browser, or install MetaMask.");return}
+  try{
+    if(!account){
+      btn.textContent="Connecting…";
+      const accounts=await window.ethereum.request({method:"eth_requestAccounts"});
+      account=accounts[0];
+      try{await window.ethereum.request({method:"wallet_addEthereumChain",params:[{chainId:"0xa8231",chainName:"Pharos Atlantic Testnet",nativeCurrency:{name:"PHRS",symbol:"PHRS",decimals:18},rpcUrls:[RPC],blockExplorerUrls:["https://atlantic.pharosscan.xyz"]}]})}catch(e){}
+      await refreshWallet();
+    }
+  }catch(e){btn.textContent="Connect wallet";show("no","✕","Connection cancelled","Connect your wallet to claim.")}
+};
+if(window.ethereum){window.ethereum.on&&window.ethereum.on("accountsChanged",a=>{account=a[0]||null;if(account)refreshWallet()})}
 load();
 </script>
 </body>
