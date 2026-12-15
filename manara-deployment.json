@@ -1,0 +1,10 @@
+{
+  "address": "0x11F43E926806848315DB55a1d10F3602bc1806dc",
+  "tx": "0x84ab72d244db5290737968146bbe7067c252f62ad84865a196307df560ea15fb",
+  "registry": "0x6971878d08a820dcd2ac83a879752788ade4f6c5",
+  "maxCountPerSender": 20,
+  "maxBudgetPerSender": "0.005",
+  "maxGasPriceGwei": 10,
+  "maxGasLimit": 200000,
+  "deployedAt": "2026-12-15T09:55:49.462Z"
+}
