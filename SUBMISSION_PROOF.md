@@ -9,7 +9,13 @@ Track 1: Custom willPay Policy Contract. Pharos Atlantic testnet, chain ID 68868
 - Limits: 20 sponsored transactions per wallet, 0.005 PROS budget per wallet, 10 gwei gas price cap, 200000 gas limit cap
 - Quota is stored per sender, so sponsored transactions from different wallets do not serialise
 - `explain(ctx)` returns the reason before sending, so a decline never costs a nonce
-- Locked balance is 0 until Track 1 funding lands. Funding request sent to the Pharos team before the 16 Dec deadline. Until then, boundaries below are proven against ChallengeSponsor, as the Step 2 guide directs.
+- Track 1 funding approved after source and deployed bytecode review. 205 PROS locked in SponsorRegistry for Manara: [0xfead3a3e700628ca0a7453276c05fff4fdaf07a1907ba9ba65a2ebc1387b15f8](https://atlantic.pharosscan.xyz/tx/0xfead3a3e700628ca0a7453276c05fff4fdaf07a1907ba9ba65a2ebc1387b15f8)
+- Registry gas cap set to 10 gwei: [0x87bb4677993a733d6e0a233b81724535120179300532ba49043d648e830bb2b9](https://atlantic.pharosscan.xyz/tx/0x87bb4677993a733d6e0a233b81724535120179300532ba49043d648e830bb2b9)
+
+## Sponsored through Manara itself
+
+Account B sent a sponsored transaction naming Manara as payer, calling the reference app. Status success, sender balance unchanged, Manara paid the gas and charged B one count and 0.0015 PROS of budget:
+[0xbb769721c7169460c49639c664cdffd3e931da3ccf1256b4d08c33e2373874e0](https://atlantic.pharosscan.xyz/tx/0xbb769721c7169460c49639c664cdffd3e931da3ccf1256b4d08c33e2373874e0)
 
 ## Account B control
 

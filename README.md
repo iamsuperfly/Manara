@@ -6,7 +6,6 @@ Manara is a willPay sponsor policy for Pharos sponsored transactions. A sponsor 
 
 Quota is stored per sender, so sponsored transactions from different wallets never serialise each other. `explain(ctx)` returns the exact reason before sending, so a decline never costs a user a nonce.
 
-Live page: https://manara-gasless.vercel.app
 
 Contract on Atlantic testnet, source verified: https://atlantic.pharosscan.xyz/address/0x11F43E926806848315DB55a1d10F3602bc1806dc#code
 
