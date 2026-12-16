@@ -1,1 +1,22 @@
-{"description":"Manara: sponsor pays the gas, people claim with zero balance, policy refuses beyond the limits. Pharos Atlantic Testnet.","devDependencies":{"@nomicfoundation/hardhat-ethers":"^3.0.8","@nomicfoundation/hardhat-verify":"^2.1.4","chai":"^4.5.0","ethers":"^6.13.4","hardhat":"^2.22.17"},"name":"manara","private":true,"scripts":{"compile":"hardhat compile","deploy:atlantic":"hardhat run scripts/deploy.js --network atlantic","prove:atlantic":"hardhat run scripts/prove.js --network atlantic","test":"hardhat test"},"version":"0.1.0"}
+{
+  "description": "Manara: willPay sponsor policy for Pharos sponsored transactions. Sponsor pays the gas, policy sets the limits.",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-ethers": "^3.0.8",
+    "@nomicfoundation/hardhat-verify": "^2.1.4",
+    "chai": "^4.5.0",
+    "ethers": "^6.13.4",
+    "hardhat": "^2.22.17"
+  },
+  "name": "manara",
+  "private": true,
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test"
+  },
+  "version": "0.1.0",
+  "main": "sdk/index.js",
+  "bin": {
+    "manara": "sdk/cli.js"
+  },
+  "license": "MIT"
+}

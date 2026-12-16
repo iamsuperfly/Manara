@@ -142,6 +142,15 @@ const result = await check(provider, manaraAddress, {
 // result.approved, result.reason, result.remainingCount, result.remainingBudget
 ```
 
+Send sponsored, after checking:
+
+```js
+const { sendSponsored } = require("./sdk/manara");
+const hash = await sendSponsored(provider, senderWallet, manaraAddress, {
+  to: target, data: calldata, gasLimit: 150000n,
+});
+```
+
 ---
 
 ## Quick start
@@ -152,7 +161,7 @@ npx hardhat test
 node sdk/cli.js check 0x11F43E926806848315DB55a1d10F3602bc1806dc <sender> <target>
 ```
 
-25 tests passing: willPay approval and quota charge, sender mismatch, count limit, budget limit, gas price and gas limit caps, target allowlist, pause, per sender isolation, owner only config, plus the earlier claim drop suite.
+9 tests passing: willPay approval and quota charge, sender mismatch, count limit, budget limit, gas price and gas limit caps, target allowlist, pause, per sender isolation, owner only config.
 
 ---
 

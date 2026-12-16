@@ -37,7 +37,7 @@ Successful sponsored transaction, payer ChallengeSponsor, sender paid no gas:
 
 ## Tests
 
-25 tests passing: willPay approval and quota charge, sender mismatch, count limit, budget limit, gas price and gas limit caps, target allowlist, pause, per sender isolation, owner only config, plus the earlier claim drop suite.
+9 tests passing: willPay approval and quota charge, sender mismatch, count limit, budget limit, gas price and gas limit caps, target allowlist, pause, per sender isolation, owner only config.
 
 ## Reproduce the check
 

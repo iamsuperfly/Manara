@@ -50,3 +50,32 @@ async function check(provider, manaraAddress, tx) {
 }
 
 module.exports = { check, contextFor, REASONS, ABI };
+
+const rlpUint = (v) => (BigInt(v) === 0n ? "0x" : ethers.toBeHex(BigInt(v)));
+const rlpAddr = (a) => ethers.getAddress(a).toLowerCase();
+
+/// Sign and send a sponsored transaction naming Manara as payer.
+/// The sender signs, Manara pays the gas. Check with check() first,
+/// so a decline never costs a nonce.
+async function sendSponsored(provider, senderWallet, manaraAddress, { to, value = 0n, data = "0x", gasLimit = 150000n, maxFeePerGas }) {
+  const nonce = await provider.getTransactionCount(senderWallet.address, "pending");
+  const fee = maxFeePerGas || ethers.parseUnits("10", "gwei");
+  const fields = [688689n, nonce, 0n, fee, gasLimit, to, value, data];
+  const payload = ethers.encodeRlp([
+    rlpUint(fields[0]), rlpUint(fields[1]), rlpUint(fields[2]), rlpUint(fields[3]),
+    rlpUint(fields[4]), rlpAddr(fields[5]), rlpUint(fields[6]), ethers.hexlify(fields[7]),
+    [], rlpAddr(manaraAddress), "0x",
+  ]);
+  const digest = ethers.keccak256(ethers.concat([new Uint8Array([0x53]), payload]));
+  const sig = ethers.Signature.from(senderWallet.signingKey.sign(digest));
+  const raw = ethers.hexlify(ethers.concat([new Uint8Array([0x53]), ethers.encodeRlp([
+    rlpUint(fields[0]), rlpUint(fields[1]), rlpUint(fields[2]), rlpUint(fields[3]),
+    rlpUint(fields[4]), rlpAddr(fields[5]), rlpUint(fields[6]), ethers.hexlify(fields[7]),
+    [], rlpAddr(manaraAddress), "0x",
+    rlpUint(sig.yParity), rlpUint(sig.r), rlpUint(sig.s),
+  ])]));
+  const hash = await provider.send("eth_sendRawTransaction", [raw]);
+  return hash;
+}
+
+module.exports.sendSponsored = sendSponsored;
