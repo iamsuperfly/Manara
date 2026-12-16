@@ -1,15 +1,5 @@
 require("@nomicfoundation/hardhat-ethers");
 require("@nomicfoundation/hardhat-verify");
-const fs = require("fs");
-const path = require("path");
-
-// Test wallets live outside git in .wallets.json (mode 600). Never commit.
-let atlanticAccounts = [];
-const walletFile = path.join(__dirname, ".wallets.json");
-if (fs.existsSync(walletFile)) {
-  const wallets = JSON.parse(fs.readFileSync(walletFile, "utf8"));
-  atlanticAccounts = Object.values(wallets).map((w) => w.privateKey);
-}
 
 module.exports = {
   solidity: {
@@ -31,7 +21,7 @@ module.exports = {
     atlantic: {
       url: "https://atlantic.dplabs-internal.com",
       chainId: 688689,
-      accounts: atlanticAccounts,
+      accounts: [],
     },
   },
 };
